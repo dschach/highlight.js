@@ -345,9 +345,17 @@ const HighlightJS = function() {
 
       // v12 has no language detection: an array subLanguage is accepted for
       // compatibility and its first entry is used, exactly like a string.
-      const subLanguage = Array.isArray(top.subLanguage)
+      let subLanguage = Array.isArray(top.subLanguage)
         ? top.subLanguage[0]
         : top.subLanguage;
+      // EXPERIMENTAL: a function picks the language from `_priv_context`, for
+      // content whose language is only known during the parse. It returns a
+      // name or an alias. See #4634.
+      if (typeof subLanguage === "function") {
+        const name = subLanguage(_priv_context);
+        // like getLanguage(), prefer a registered name to a built-in alias
+        subLanguage = languages[name] ? name : resolveGrammarId(name);
+      }
 
       if (!subLanguage || !languages[subLanguage]) {
         // Unknown or missing language — plain text, the same fallback the

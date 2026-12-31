@@ -281,7 +281,8 @@ declare module 'highlight.js' {
         variants?: Mode[]
         cachedVariants?: Mode[]
         // parsed
-        subLanguage?: string | string[]
+        // EXPERIMENTAL: the function form reads `match._priv_context` (#4634).
+        subLanguage?: string | string[] | ((context: Record<string, any>) => string | null | undefined)
         isCompiled?: boolean
         label?: string
     }
