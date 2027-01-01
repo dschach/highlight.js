@@ -345,17 +345,11 @@ const HighlightJS = function() {
 
       // v12 has no language detection: an array subLanguage is accepted for
       // compatibility and its first entry is used, exactly like a string.
-      let subLanguage = Array.isArray(top.subLanguage)
+      // startNewMode() replaces a function with its result. The root of a grammar
+      // has no match to start it, so a function there leaves the text plain.
+      const subLanguage = /** @type {string | undefined} */ (Array.isArray(top.subLanguage)
         ? top.subLanguage[0]
-        : top.subLanguage;
-      // EXPERIMENTAL: a function picks the language from `_priv_context`, for
-      // content whose language is only known during the parse. It returns a
-      // name or an alias. See #4634.
-      if (typeof subLanguage === "function") {
-        const name = subLanguage(_priv_context);
-        // like getLanguage(), prefer a registered name to a built-in alias
-        subLanguage = languages[name] ? name : resolveGrammarId(name);
-      }
+        : top.subLanguage);
 
       if (!subLanguage || !languages[subLanguage]) {
         // Unknown or missing language — plain text, the same fallback the
@@ -417,6 +411,18 @@ const HighlightJS = function() {
      * @param {RegExpMatchArray} match
      */
     function startNewMode(mode, match) {
+      // EXPERIMENTAL: a function picks the language from the match that starts
+      // the mode, for content whose language is only known during the parse. For
+      // a mode that `starts` opens, that is the end match of the mode before it.
+      // The function returns a name or an alias, and it runs once. The choice
+      // goes on a wrapper for this one entry, never on the compiled mode. See #4963.
+      if (typeof mode.subLanguage === "function") {
+        const name = mode.subLanguage(match);
+        // like getLanguage(), prefer a registered name to a built-in alias;
+        // an empty name leaves the text plain
+        const subLanguage = languages[name] ? name : resolveGrammarId(name) || "";
+        mode = Object.create(mode, { subLanguage: { value: subLanguage } });
+      }
       if (mode.scope && typeof mode.scope === "string") {
         emitter.openNode(language.scopeAliases[mode.scope] || mode.scope);
       }

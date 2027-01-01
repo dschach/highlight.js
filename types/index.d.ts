@@ -281,8 +281,9 @@ declare module 'highlight.js' {
         variants?: Mode[]
         cachedVariants?: Mode[]
         // parsed
-        // EXPERIMENTAL: the function form reads `match._priv_context` (#4634).
-        subLanguage?: string | string[] | ((context: Record<string, any>) => string | null | undefined)
+        // EXPERIMENTAL: the function form gets the match that starts the mode, or
+        // the end match of the mode before it if `starts` opens the mode (#4963).
+        subLanguage?: string | string[] | ((match: RegExpMatchArray) => string | null | undefined)
         isCompiled?: boolean
         label?: string
     }
